@@ -5,9 +5,10 @@ import logging
 import traceback
 
 from fastapi.dependencies.utils import get_typed_signature
-from fastapi_pagination import LimitOffsetParams, set_page, Page
+from fastapi_pagination import LimitOffsetPage, LimitOffsetParams, set_page
 from pydantic import BaseModel
 
+from ._utils import to_dict
 from .events import register_callback
 from .exceptions import ReturnTypeError
 from .paginate import paginate
@@ -42,9 +43,7 @@ def compatible_method(func):
             if func.__name__ == 'get':
                 pk = self._request.id
                 result = await func(self, pk)
-                if not isinstance(result, dict):
-                    result = result.dict()
-                response_data = {'data': result}
+                response_data = {'data': to_dict(result)}
 
             elif func.__name__ == 'list':
                 schema_in = get_schema_in(func)
@@ -55,7 +54,7 @@ def compatible_method(func):
                         'Generic actions `list` should return a sequence'
                     )
                 else:
-                    set_page(Page)
+                    set_page(LimitOffsetPage)
                     params = LimitOffsetParams(
                         limit=request_data.get('limit') or 10,
                         offset=request_data.get('offset'),
@@ -68,9 +67,7 @@ def compatible_method(func):
                 schema_in = get_schema_in(func)
                 data = request_data.get('data')
                 result = await func(self, schema_in(**data))
-                if not isinstance(result, dict):
-                    result = result.dict()
-                response_data = {'data': result}
+                response_data = {'data': to_dict(result)}
 
             elif func.__name__ == 'delete':
                 pk = self._request.id
@@ -81,9 +78,7 @@ def compatible_method(func):
                 # custom action
                 schema_in = get_schema_in(func)
                 result = await func(self, schema_in(**request_data))
-                if not isinstance(result, dict):
-                    result = result.dict()
-                response_data = result
+                response_data = to_dict(result)
 
             # Convert response data to gRPC response
             return ParseDict(

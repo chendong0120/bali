@@ -1,5 +1,5 @@
 from pydantic import BaseModel
-from pydantic_sqlalchemy import sqlalchemy_to_pydantic
+from bali.schemas import model_to_schema
 
 from models import Item
 
@@ -9,4 +9,4 @@ class ItemModel(BaseModel):
     name: str
 
 
-ItemModel = sqlalchemy_to_pydantic(Item)
+ItemModel = model_to_schema(Item)

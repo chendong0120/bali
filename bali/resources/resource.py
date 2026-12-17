@@ -7,10 +7,10 @@ Resource's method input is Pydantic schema
 """
 
 from collections import OrderedDict
-from typing import Optional
+from typing import Optional, get_origin
 
 import humps
-from fastapi import HTTPException, status
+from fastapi import HTTPException, Query, status
 from fastapi_pagination import LimitOffsetPage
 from google.protobuf import message
 from pydantic import BaseModel
@@ -29,6 +29,10 @@ GENERIC_ACTIONS = [
     'update',
     'delete',
 ]
+
+
+class Auth(BaseModel):
+    """Placeholder of auth info, replaced by `permission.process_auth`"""
 
 
 # noinspection PyUnresolvedReferences
@@ -84,7 +88,7 @@ class Resource(metaclass=ResourceMeta):
         self._is_rpc = isinstance(self._request, message.Message)
         self._is_http = not self._is_rpc
 
-        self.auth = BaseModel()
+        self.auth = Auth()
 
     # noinspection PyMethodFirstArgAssignment
     @classmethod
@@ -96,6 +100,19 @@ class Resource(metaclass=ResourceMeta):
     @classmethod
     def as_servicer(cls, app):
         return ServicerGenerator(cls)(app)
+
+
+def query_default(field_info):
+    """Convert schema field's default value to endpoint parameter's"""
+    if field_info.is_required():
+        default = inspect.Parameter.empty
+    else:
+        default = field_info.get_default(call_default_factory=True)
+
+    # FastAPI treats a bare sequence as request body
+    if get_origin(field_info.annotation) in (list, set, tuple):
+        return Query(... if field_info.is_required() else default)
+    return default
 
 
 def pre_process(resource_cls):
@@ -227,25 +244,22 @@ class RouterGenerator(Generator):
             params = list(sig.parameters.values())[1:]
             if 'get' in methods and schema_in_annotation:
                 # Destructor the `schema_in` to Query
-                for field, annotation in schema_in_annotation.__fields__.items(
-                ):
-                    params = params[1:]
-                    params.append(
-                        inspect.Parameter(
-                            name=field,
-                            kind=inspect.Parameter.POSITIONAL_OR_KEYWORD,
-                            default=annotation.default,
-                            annotation=annotation.type_,
-                        )
+                # Keyword only, so required fields can follow optional ones
+                params = [
+                    inspect.Parameter(
+                        name=field,
+                        kind=inspect.Parameter.KEYWORD_ONLY,
+                        default=query_default(field_info),
+                        annotation=field_info.annotation,
                     )
-                route.__signature__ = sig.replace(parameters=params)
-            else:
-                params = list(sig.parameters.values())[1:]
+                    for field, field_info in
+                    schema_in_annotation.model_fields.items()
+                ]
 
             params.append(
                 inspect.Parameter(
                     name='request',
-                    kind=inspect.Parameter.POSITIONAL_OR_KEYWORD,
+                    kind=inspect.Parameter.KEYWORD_ONLY,
                     default=None,
                     annotation=Request,
                 )

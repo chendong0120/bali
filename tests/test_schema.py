@@ -35,7 +35,7 @@ def test_model_to_schema_from_orm():
     # noinspection PyPep8Naming
     UserSchema = model_to_schema(User)
 
-    user_schema = UserSchema.from_orm(user)
+    user_schema = UserSchema.model_validate(user)
     assert user_schema.id == 1
     assert user_schema.created_time <= user_schema.updated_time
     assert user_schema.is_active
@@ -47,6 +47,6 @@ def test_model_to_schema_from_orm():
         'is_active': user.is_active,
     }
 
-    assert user_schema.dict() == expected, 'Schema to dict value should equal origin model'
+    assert user_schema.model_dump() == expected, 'Schema to dict value should equal origin model'
 
 

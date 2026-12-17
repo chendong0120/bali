@@ -26,10 +26,8 @@ class TestBaliAppEvent:
         channel.exchange_delete(self.exchange)
 
     def test_amqp_infrastructure_ready(self):
-        _settings.Config.__setattr__(_settings, 'SERVER_NAME', 'app_product')
-        _settings.Config.__setattr__(
-            _settings, 'BALI_QUEUE', 'app_product.events'
-        )
+        _settings.SERVER_NAME = 'app_product'
+        _settings.BALI_QUEUE = 'app_product.events'
         _settings.AMQP_CONFIGS = {
             'default': {
                 'AMQP_SERVER_ADDRESS': amqp_uri,

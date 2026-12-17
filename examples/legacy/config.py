@@ -1,5 +1,7 @@
-from pydantic import BaseSettings, validator
-from typing import Any, Dict, List, Optional, Union
+from typing import Any, Dict, Optional
+
+from pydantic import ValidationInfo, field_validator
+from pydantic_settings import BaseSettings
 
 from bali.core import initialize
 
@@ -11,15 +13,16 @@ class Settings(BaseSettings):
     DATABASE_USER: str = 'root'
     DATABASE_PASSWORD: str = ''
     DATABASE_NAME: str = 'bali_test'
-    SQLALCHEMY_DATABASE_URI: str = None
+    SQLALCHEMY_DATABASE_URI: Optional[str] = None
 
-    @validator("SQLALCHEMY_DATABASE_URI", pre=True)
-    def assemble_db_connection(cls, v: Optional[str], values: Dict[str, Any]) -> Any:
+    @field_validator("SQLALCHEMY_DATABASE_URI", mode="before")
+    @classmethod
+    def assemble_db_connection(cls, v: Optional[str], info: ValidationInfo) -> Any:
         if isinstance(v, str):
             return v
         return 'mysql+pymysql://{}:{}@{}/{}'.format(
-            values.get("DATABASE_USER"), values.get("DATABASE_PASSWORD"),
-            values.get("DATABASE_SERVER"), values.get("DATABASE_NAME")
+            info.data.get("DATABASE_USER"), info.data.get("DATABASE_PASSWORD"),
+            info.data.get("DATABASE_SERVER"), info.data.get("DATABASE_NAME")
         )
 
     CACHE_ADDRESS: str = '127.0.0.1'
@@ -27,7 +30,7 @@ class Settings(BaseSettings):
 
     AMQP_SERVER_ADDRESS: str = 'amqp://127.0.0.1:5672'
 
-    AMQP_CONFIGS = {
+    AMQP_CONFIGS: Dict[str, Dict[str, str]] = {
         'default': {
             'AMQP_SERVER_ADDRESS': AMQP_SERVER_ADDRESS,
             'EXCHANGE_TYPE': 'fanout',

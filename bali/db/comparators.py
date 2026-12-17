@@ -13,7 +13,7 @@ class CaseComparator(Comparator):
             self.reversed_whens[v].append(k)
 
     def __clause_element__(self):
-        return case(self.whens, self.expression)
+        return case(*self.whens, value=self.expression)
 
     def __eq__(self, other):
         return super().__clause_element__().in_(self.reversed_whens[other])

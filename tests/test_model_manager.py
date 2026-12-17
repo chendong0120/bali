@@ -8,6 +8,7 @@ Async: User.aio.exists(pk=1)
 """
 
 import pytest
+import pytest_asyncio
 from sqlalchemy import Column, Integer, String
 from sqlalchemy.future import select
 from sqlalchemy.orm import sessionmaker
@@ -82,7 +83,7 @@ class TestSyncManager:
         assert user.id == expect_user.id
 
 
-@pytest.fixture
+@pytest_asyncio.fixture
 async def async_create_all():
     # Create model schema to database
     async with db._async_engine.begin() as conn:

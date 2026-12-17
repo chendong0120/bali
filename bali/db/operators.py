@@ -18,7 +18,7 @@ OPERATORS = {
     'lt': operators.lt,
     'lte': operators.le,
     'in': operators.in_op,
-    'notin': operators.notin_op,
+    'notin': operators.not_in_op,
     'between': lambda c, v: c.between(v[0], v[1]),
     'like': operators.like_op,
     'ilike': operators.ilike_op,

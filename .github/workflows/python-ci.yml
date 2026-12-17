@@ -20,8 +20,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.9", "3.10", "3.11", "3.12", "3.12"]
-        redis-version: [4, 5, 6]
+        python-version: ["3.11", "3.12", "3.13", "3.14", "3.15"]
+        redis-version: ["7.2", "8"]
 
     steps:
     - uses: actions/checkout@v3

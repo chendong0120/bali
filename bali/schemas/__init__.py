@@ -1,22 +1,21 @@
 from typing import Container, Optional, Type
 
 from fastapi.dependencies.utils import get_typed_signature
-from pydantic import BaseConfig, BaseModel, create_model
+from pydantic import BaseModel, ConfigDict, create_model
 from sqlalchemy.inspection import inspect
 from sqlalchemy.orm.properties import ColumnProperty
 
 from .generic import *
 
 
-class OrmConfig(BaseConfig):
-    orm_mode = True
+OrmConfig = ConfigDict(from_attributes=True)
 
 
 # noinspection PyDefaultArgument
 def model_to_schema(
     db_model: Type,
     *,
-    config: Type = OrmConfig,
+    config: ConfigDict = OrmConfig,
     exclude: Container[str] = [],
     partial=False  # noqa
 ) -> Type[BaseModel]:
@@ -41,7 +40,7 @@ def model_to_schema(
                 if column.default is None and not column.nullable:
                     default = ...
 
-                if partial:
+                if partial or default is None:
                     fields[name] = (Optional[python_type], None)
                 else:
                     fields[name] = (python_type, default)

@@ -4,6 +4,8 @@ DB Connection
 Expose `db` instance, bind managers to model.
 """
 
+import sqlalchemy
+import sqlalchemy.orm
 from sqla_wrapper import SQLAlchemy, BaseModel
 from sqlalchemy.ext.asyncio import create_async_engine
 from sqlalchemy.orm import sessionmaker
@@ -112,7 +114,13 @@ class DB:
             if attr in SQLA_WRAPPER_SESSION_PROXIES:
                 return getattr(self._db.s, attr)
 
-            return getattr(self._db, attr)
+            # Names of SQLAlchemy (like `db.Column`, `db.relationship`)
+            # are no longer provided since SQLA-Wrapper 6.x
+            for source in (self._db, sqlalchemy, sqlalchemy.orm):
+                if hasattr(source, attr):
+                    return getattr(source, attr)
+
+            raise
 
 
 db: typing.DB = DB()

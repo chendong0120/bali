@@ -51,6 +51,11 @@ class AwareDateTime(TypeDecorator):
         return value
 
 
+def utcnow() -> datetime:
+    """Naive datetime in UTC"""
+    return datetime.now(pytz.utc).replace(tzinfo=None)
+
+
 context_auto_commit: ContextVar[bool] = ContextVar(
     'context_auto_commit', default=True
 )
@@ -86,6 +91,9 @@ def get_base(db):
         __abstract__ = True
         __asdict_include_hybrid_properties__ = False
 
+        # Legacy annotations (without `Mapped[]`) are still allowed
+        __allow_unmapped__ = True
+
         # Bind SQLA-wrapper database to model
         _db = db
 
@@ -111,6 +119,9 @@ def get_base_model(db):
     ):
         __abstract__ = True
         __asdict_include_hybrid_properties__ = False
+
+        # Legacy annotations (without `Mapped[]`) are still allowed
+        __allow_unmapped__ = True
 
         # Bind SQLA-wrapper database to model
         _db = db
@@ -317,9 +328,9 @@ class AsyncModelMixin:
 
 class GenericModelMixin:
     """Generic model include the following fields"""
-    created_time = Column(DateTime, default=datetime.utcnow)
+    created_time = Column(DateTime, default=utcnow)
     updated_time = Column(
-        DateTime, default=datetime.utcnow, onupdate=datetime.utcnow
+        DateTime, default=utcnow, onupdate=utcnow
     )
     is_active = Column(Boolean, default=True)
 

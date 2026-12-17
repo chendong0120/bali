@@ -35,11 +35,9 @@ def entry(application):
         typer_app.command(name='run')(application.launch)
         typer_app.callback()(callback)
 
-        from fastapi_migrate.cli import db
-        typer_click_object = typer.main.get_command(typer_app)
-        typer_click_object.add_command(db, "db")
-
-        typer_click_object()
+        from .migrate.cli import db_app
+        typer_app.add_typer(db_app, name='db')
+        typer_app()
     else:
         typer_app.command()(application.launch)
         typer_app()

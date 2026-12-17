@@ -33,7 +33,7 @@ def list_(router_generator) -> Callable:
     action_func = getattr(resource, 'list')
 
     # noinspection PyProtectedMember,PyShadowingNames,PyUnresolvedReferences
-    def route(request: Request = None):
+    def route(request: Request = None, **_filters):
         resource._request = request
         router_generator.check_permissions(resource)
         params = request.query_params._dict
@@ -47,8 +47,9 @@ def list_(router_generator) -> Callable:
             try:
                 # Convert param and retrieve param
                 params_converter = router_generator._ordered_filters.get(k)
-                if isinstance(params_converter, typing._GenericAlias):
-                    params_converter = params_converter.__args__[0]
+                # `Optional[int]` / `int | None` -> `int`
+                if typing.get_args(params_converter):
+                    params_converter = typing.get_args(params_converter)[0]
                 filters[k] = params_converter(v)
             except Exception as ex:
                 logging.warning(
@@ -63,7 +64,7 @@ def list_(router_generator) -> Callable:
         return paginate(result)
 
     # noinspection PyProtectedMember,PyShadowingNames,PyUnresolvedReferences
-    async def async_route(request: Request = None):
+    async def async_route(request: Request = None, **_filters):
         resource._request = request
         router_generator.check_permissions(resource)
         params = request.query_params._dict
@@ -77,8 +78,9 @@ def list_(router_generator) -> Callable:
             try:
                 # Convert param and retrieve param
                 params_converter = router_generator._ordered_filters.get(k)
-                if isinstance(params_converter, typing._GenericAlias):
-                    params_converter = params_converter.__args__[0]
+                # `Optional[int]` / `int | None` -> `int`
+                if typing.get_args(params_converter):
+                    params_converter = typing.get_args(params_converter)[0]
                 filters[k] = params_converter(v)
             except Exception as ex:
                 logging.warning(
@@ -95,9 +97,8 @@ def list_(router_generator) -> Callable:
     # update route's signatures
     parameters = []
     for k, v in router_generator._ordered_filters.items():
-        default = inspect.Parameter.empty
-        if isinstance(v, typing._GenericAlias):
-            default = None if type(None) in v.__args__ else default
+        optional = type(None) in typing.get_args(v)
+        default = None if optional else inspect.Parameter.empty
         parameters.append(
             inspect.Parameter(
                 name=k,
@@ -107,8 +108,10 @@ def list_(router_generator) -> Callable:
             )
         )
     sig = inspect.signature(route)
-    parameters.extend(sig.parameters.values())
+    # filters are declared explicitly, `**_filters` only receives their values
+    parameters.append(sig.parameters['request'])
     route.__signature__ = sig.replace(parameters=parameters)
+    async_route.__signature__ = route.__signature__
 
     return pick_route(action_func, async_route, route)
 

@@ -19,6 +19,7 @@ setup(
     author='Josh.Yu',
     author_email='josh.yu_8@live.com',
     license='MIT',
+    python_requires='>=3.11,<4.0',
     install_requires=INSTALL_REQUIREMENTS,
     classifiers=[
         'Intended Audience :: Developers',
@@ -33,11 +34,11 @@ setup(
         "Environment :: Web Environment",
         "License :: OSI Approved :: MIT License",
         "Programming Language :: Python :: 3 :: Only",
-        "Programming Language :: Python :: 3.9",
-        "Programming Language :: Python :: 3.10",
         "Programming Language :: Python :: 3.11",
         "Programming Language :: Python :: 3.12",
         "Programming Language :: Python :: 3.13",
+        "Programming Language :: Python :: 3.14",
+        "Programming Language :: Python :: 3.15",
     ],
     packages=find_packages(
         exclude=[
@@ -49,7 +50,10 @@ setup(
             'docs',
         ]
     ),
-    package_data={'bali': ['db/*.pyi']},
+    package_data={
+        'bali': ['db/*.pyi'],
+        'bali.migrate': ['templates/fastapi/*'],
+    },
     include_package_data=True,
     zip_safe=False,
 )

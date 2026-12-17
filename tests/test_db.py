@@ -89,3 +89,21 @@ def test_fetch_entity_sync():
 async def test_fetch_entity_async():
     user = await User.get_by_username('Ary')
     assert user.username == 'Ary'
+
+
+def test_sqlalchemy_names():
+    """SQLAlchemy names are accessible from `db`"""
+    class Author(db.Base):
+        __tablename__ = 'authors'
+        id = db.Column(db.Integer, primary_key=True)
+        name = db.Column(db.String(20))
+        user_id = db.Column(db.Integer, db.ForeignKey('users.id'))
+        user = db.relationship('User')
+
+    db.create_all()
+    db.add(Author(name='Tolkien'))
+    db.commit()
+    assert db.query(Author).one().name == 'Tolkien'
+
+    with pytest.raises(AttributeError):
+        db.not_exists

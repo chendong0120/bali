@@ -1,7 +1,7 @@
 import logging.config
 from typing import Dict
 
-from pydantic import BaseSettings
+from pydantic_settings import BaseSettings
 
 # noinspection PyUnresolvedReferences
 from .application import Bali
@@ -16,7 +16,7 @@ setattr(db, 'transaction', transaction)
 
 
 class Settings(BaseSettings):
-    ENABLED_RPC_LOGGING: str = False
+    ENABLED_RPC_LOGGING: bool = False
     AMQP_CONFIGS: Dict[str, Dict[str, str]] = {
         'default': {
             'AMQP_SERVER_ADDRESS': 'amqp://user:passwd@host:port',
@@ -35,20 +35,23 @@ class Settings(BaseSettings):
     # You can map event_type to amqp, or it will be map to default amqp
     # You can map event_type to more than one amqp split by ','
     # EVENT_TYPE_TO_AMQP = {'test0': 'default', 'test1': 'default,others'}
-    SERVER_NAME = ''
+    SERVER_NAME: str = ''
     EVENT_TYPE_TO_AMQP: Dict[str, str] = {}
-    BALI_QUEUE = f'{SERVER_NAME}.events'
-    BALI_EXCHANGE = 'ms.events'
-    BALI_ROUTING_KEY = '{}.routing'
+    BALI_QUEUE: str = f'{SERVER_NAME}.events'
+    BALI_EXCHANGE: str = 'ms.events'
+    BALI_ROUTING_KEY: str = '{}.routing'
 
 
 _settings = Settings()
 
 
 def initialize(settings):
+    # `object.__setattr__` is used to attach defaults, because Pydantic rejects
+    # assignment of fields which are not declared in user's settings
+
     # update basic settings
     if not hasattr(settings, 'ENABLED_RPC_LOGGING'):
-        settings.Config.__setattr__(settings, 'ENABLED_RPC_LOGGING', False)
+        object.__setattr__(settings, 'ENABLED_RPC_LOGGING', False)
 
     # load custom settings
     global _settings
@@ -88,14 +91,14 @@ def initialize(settings):
     if hasattr(settings, 'LOGGING_CONFIG'):
         logging.config.dictConfig(settings.LOGGING_CONFIG)
     if not hasattr(settings, 'BALI_QUEUE'):
-        settings.Config.__setattr__(
+        object.__setattr__(
             settings, 'BALI_QUEUE', f'{settings.SERVER_NAME}.events'
         )
 
     if not hasattr(settings, 'BALI_EXCHANGE'):
-        settings.Config.__setattr__(settings, 'BALI_EXCHANGE', 'ms.events')
+        object.__setattr__(settings, 'BALI_EXCHANGE', 'ms.events')
 
     if not hasattr(settings, 'BALI_ROUTING_KEY'):
-        settings.Config.__setattr__(settings, 'BALI_ROUTING_KEY', '{}.routing')
+        object.__setattr__(settings, 'BALI_ROUTING_KEY', '{}.routing')
     if not hasattr(settings, 'EVENT_TYPE_TO_AMQP'):
-        settings.Config.__setattr__(settings, 'EVENT_TYPE_TO_AMQP', {})
+        object.__setattr__(settings, 'EVENT_TYPE_TO_AMQP', {})

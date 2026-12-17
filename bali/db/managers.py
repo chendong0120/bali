@@ -88,7 +88,7 @@ class AsyncManager(Base):
             try:
                 return await cls.create(**attrs)
             except IntegrityError:
-                session.rollback()
+                await session.rollback()
                 return await cls.first(**attrs)
 
     @classmethod
@@ -116,5 +116,5 @@ class AsyncManager(Base):
             DeprecationWarning,
         )
         async with self.db.async_session() as session:
-            session.delete(self.instance)
+            await session.delete(self.instance)
             await session.commit()

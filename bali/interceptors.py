@@ -31,7 +31,7 @@ class ProcessInterceptor(ServerInterceptor):
             '%s %s: %s',
             method_name,
             json_format.MessageToDict(
-                request, including_default_value_fields=True, preserving_proto_field_name=True
+                request, always_print_fields_with_no_presence=True, preserving_proto_field_name=True
             ),
             log_type,
         )

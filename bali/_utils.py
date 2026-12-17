@@ -54,6 +54,21 @@ def pluralize(noun):
         return noun + 's'
 
 
+def to_dict(item: Any) -> dict:
+    """Dump schema (or any object provided `dict` method) to dict
+
+    `BaseModel.dict` is deprecated in Pydantic v2, but a `dict` method
+    overridden by user still takes precedence.
+    """
+    if isinstance(item, dict):
+        return item
+
+    if isinstance(item, BaseModel) and type(item).dict is BaseModel.dict:
+        return item.model_dump()
+
+    return item.dict()
+
+
 def parse_dict(item: Any, schema: BaseModel = None):
     """Parse model instance, schema, dict to dict"""
     if isinstance(item, dict):
@@ -65,6 +80,6 @@ def parse_dict(item: Any, schema: BaseModel = None):
             raise ValueError(
                 "Model instance can't parse to dict without schema"
             )
-        return schema.from_orm(item).dict()
+        return to_dict(schema.model_validate(item, from_attributes=True))
 
-    return item.dict()
+    return to_dict(item)

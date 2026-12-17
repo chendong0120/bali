@@ -1,4 +1,5 @@
 import asyncio
+import inspect
 import logging
 from functools import wraps
 from importlib import import_module
@@ -26,7 +27,7 @@ def run_every(seconds: float):
         def wrapped():
             async def task():
                 task_name = func.__name__
-                is_coroutine = asyncio.iscoroutinefunction(func)
+                is_coroutine = inspect.iscoroutinefunction(func)
 
                 while True:
                     logger.info("Start task %s", task_name)

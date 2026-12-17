@@ -10,12 +10,12 @@ import uvicorn
 from fastapi import FastAPI, Request, Response
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.routing import APIRoute
-from fastapi_migrate import Migrate
 from fastapi_pagination import add_pagination
 from starlette.middleware.cors import CORSMiddleware
 
 from ._utils import singleton
 from .cli import entry
+from .migrate import Migrate
 from .middlewares import process_middleware
 from .servicer import get_servicer, make_grpc_serve
 from .utils import sync_exec
@@ -288,7 +288,7 @@ class Bali:
         self.register([factory() for factory in API.resources_factories])
 
     def start(self):
-        # Integrated FastAPI-Migrate
+        # Integrated Alembic migrations
         try:
             from bali import db
             from config import settings

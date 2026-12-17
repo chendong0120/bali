@@ -1,4 +1,8 @@
 <p align="center">
+  English | <a href="README.zh-CN.md">简体中文</a>
+</p>
+
+<p align="center">
   <img src="https://raw.githubusercontent.com/bali-framework/bali/master/docs/img/bali.png" alt='bali framework' />
 </p>
 <p align="center">
@@ -48,9 +52,10 @@ It gives you the following features:
 
 ## Requirements
 
-    1. Python 3.9+
-    2. FastAPI 0.63+
-    3. grpcio>=1.32,<1.50
+    1. Python 3.11+
+    2. FastAPI 0.168+
+    3. grpcio 1.86+
+    4. Redis 7.2+ (if cache is used)
 
 
 ## Install
@@ -85,7 +90,7 @@ python main.py run --rpc  # launch RPC
 python main.py run --event  # launch Event 
 ```
 
-More usage of `Application`: [example](examples/main.py)
+More usage of `Application`: [example](examples/legacy/main.py)
 
 
 ## Database 
@@ -105,8 +110,8 @@ db.connect('DATABASE_URI')
 
 ```python
 
-class User(db.Model):
-    __tablename__ "users"
+class User(db.Base):
+    __tablename__ = "users"
     id = db.Column(db.Integer, primary_key=True)
     ...
 
@@ -128,7 +133,7 @@ More convenient usage, ref to [SQLA-Wrapper](https://github.com/jpsca/sqla-wrapp
 ```python
 # using BaseModel
 class User(db.BaseModel):
-    __tablename__ "users"
+    __tablename__ = "users"
     id = db.Column(db.Integer, primary_key=True)
     ...
 ```
@@ -266,7 +271,7 @@ def root():
     return {"message": "Hello World"}
 ```
 
-> More usage of `Resource`: [GreeterResource](examples/resources/greeter.py)
+> More usage of `Resource`: [GreeterResource](examples/legacy/resources/greeter.py)
 
 
 ### ModelResource
@@ -331,7 +336,7 @@ def expensive_function(start, end):
 
 **MessageToDict/ParseDict**
 
-Optimized MessageToDict/ParseDict from `google.protobuf.js_format`
+Optimized MessageToDict/ParseDict from `google.protobuf.json_format`
 
 ```python
 from bali.utils import MessageToDict, ParseDict

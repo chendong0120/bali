@@ -3,6 +3,7 @@ Bali ModelResource
 """
 
 from .resource import Resource
+from .._utils import to_dict
 from ..db.operators import get_filters_expr
 from ..decorators import action
 from ..schemas import ListRequest
@@ -31,13 +32,13 @@ class ModelResource(Resource):
     @action()
     def create(self, schema_in: schema = None):
         # noinspection PyUnresolvedReferences
-        return self.model.io.create(**schema_in.dict())
+        return self.model.io.create(**to_dict(schema_in))
 
     @action()
     def update(self, schema_in: schema = None, pk=None):
         item = self.model.io.first(id=pk)
         # noinspection PyUnresolvedReferences
-        for k, v in schema_in.dict().items():
+        for k, v in to_dict(schema_in).items():
             if v is None:
                 continue
             setattr(item, k, v)

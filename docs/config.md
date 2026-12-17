@@ -27,7 +27,7 @@ Inspired by "Flask Web Development" (https://www.oreilly.com/library/view/flask-
 ```python
 # config.py
 import humps
-from pydantic import BaseSettings
+from pydantic_settings import BaseSettings
 from bali.environments import ENV
 from bali.core import initialize
 

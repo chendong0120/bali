@@ -1,7 +1,7 @@
-from fastapi_pagination import LimitOffsetParams, set_page, Page
+from fastapi_pagination import LimitOffsetPage, LimitOffsetParams, set_page
 from pydantic import BaseModel
 
-from .._utils import parse_dict
+from .._utils import parse_dict, to_dict
 from ..exceptions import ReturnTypeError
 from ..paginate import paginate
 from ..schemas import get_schema_in, UpdateRequest, CreateRequest
@@ -37,7 +37,7 @@ def process_rpc(resource, func):
                 'Generic actions `list` should return a sequence'
             )
         else:
-            set_page(Page)
+            set_page(LimitOffsetPage)
             params = LimitOffsetParams(
                 limit=request_data.get('limit') or 10,
                 offset=request_data.get('offset'),
@@ -87,9 +87,7 @@ def process_rpc(resource, func):
         # custom action
         schema_in = get_schema_in(func)
         result = func(resource, schema_in(**request_data))
-        if not isinstance(result, dict):
-            result = result.dict()
-        response_data = result
+        response_data = to_dict(result)
 
     # Convert response data to gRPC response
     return ParseDict(

@@ -13,8 +13,8 @@ db.connect('DATABASE_URI')
 ## Declarative mode with sqla-wrapper
 
 ```python
-class User(db.Model):
-    __tablename__ "users"
+class User(db.Base):
+    __tablename__ = "users"
     id = db.Column(db.Integer, primary_key=True)
     ...
 db.create_all()
@@ -33,7 +33,7 @@ More convenient usage, ref to [SQLA-Wrapper](https://github.com/jpsca/sqla-wrapp
 ```python
 # using BaseModel
 class User(db.BaseModel):
-    __tablename__ "users"
+    __tablename__ = "users"
     id = db.Column(db.Integer, primary_key=True)
     ...
 ```

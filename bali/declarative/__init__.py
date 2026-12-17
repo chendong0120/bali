@@ -1,13 +1,21 @@
 import collections
+from typing import Any, ClassVar
 
 import humps
-import pydantic
 from pydantic import BaseModel, create_model
 
 from ..decorators import action
 from ..resources import Resource, GENERIC_ACTIONS
 
 __all__ = ["API"]
+
+
+def _infer_fields(response: dict) -> dict:
+    """Infer fields definition from an example response"""
+    return {
+        k: (Any if v is None else type(v), v)
+        for k, v in response.items()
+    }
 
 
 class ResourceFactory:
@@ -102,7 +110,7 @@ class ResourceFactory:
         :param kwargs:
         :return:
         """
-        if args and isinstance(args[0], pydantic.main.ModelMetaclass):
+        if args and isinstance(args[0], type) and issubclass(args[0], BaseModel):
             self._schema = args[0]
         return self
 
@@ -119,7 +127,7 @@ class ResourceFactory:
         if isinstance(response, dict):
             # noinspection PyUnresolvedReferences
             schema_name = f"{humps.pascalize(self.resource_name)}Schema"
-            self._schema = create_model(schema_name, **response)
+            self._schema = create_model(schema_name, **_infer_fields(response))
 
             self._dict_response_values.update(list=args[0])
 
@@ -140,7 +148,7 @@ class ResourceFactory:
         if isinstance(response, dict):
             # noinspection PyUnresolvedReferences
             schema_name = f"{humps.pascalize(self.resource_name)}Schema"
-            self._schema = create_model(schema_name, **response)
+            self._schema = create_model(schema_name, **_infer_fields(response))
 
             self._dict_response_values.update(get=args[0])
 
@@ -163,7 +171,7 @@ class ModelSchema(BaseModel):
 
     """
 
-    _storage = collections.OrderedDict()  # in-memory storage
+    _storage: ClassVar[dict] = collections.OrderedDict()  # in-memory storage
 
     @classmethod
     def push(cls, id=None, **kwargs):

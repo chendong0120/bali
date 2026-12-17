@@ -2,7 +2,7 @@ from pydantic import BaseModel
 from fastapi_pagination import paginate as default_paginate
 from fastapi_pagination.ext.sqlalchemy import paginate as sqlalchemy_paginate
 
-from ._utils import parse_dict
+from ._utils import parse_dict, to_dict
 from .exceptions import ReturnTypeError
 
 
@@ -25,7 +25,7 @@ def paginate(sequence, params=None, is_rpc=False, model_schema=None):
     if not is_rpc:
         return paginator
 
-    response_data = paginator.dict()
+    response_data = to_dict(paginator)
 
     # convert items to dict
     items = response_data.get('items', [])
