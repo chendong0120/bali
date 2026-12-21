@@ -30,7 +30,8 @@ dependencies = [
     "pyhumps>=3.8.0,<4",
     "PyMySQL>=1.2.4,<2",
     "pytz>=2026.6",
-    "redis>=8.2.1,<9",
+    # 8.0 and 8.1 cannot connect to servers older than Redis 6
+    "redis>=4.1.0,<9,!=8.0.0,!=8.0.1,!=8.1.0",
     "regex>=2026.12.10",
     "sqla-wrapper>=6.0.0,<7",
     "SQLAlchemy>=2.1.10,<3",

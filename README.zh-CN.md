@@ -55,7 +55,7 @@ Bali 是一个整合了 FastAPI 和 gRPC 的框架。
     1. Python 3.11+
     2. FastAPI 0.168+
     3. grpcio 1.86+
-    4. Redis 7.2+（使用缓存时需要）
+    4. Redis 2.8+（使用缓存时需要）
 
 
 ## 安装

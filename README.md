@@ -55,7 +55,7 @@ It gives you the following features:
     1. Python 3.11+
     2. FastAPI 0.168+
     3. grpcio 1.86+
-    4. Redis 7.2+ (if cache is used)
+    4. Redis 2.8+ (if cache is used)
 
 
 ## Install
